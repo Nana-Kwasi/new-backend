@@ -1,3 +1,5 @@
+
+// route visitor
 // const express = require('express');
 // const router = express.Router();
 // const visitorsController = require('../controllers/visitorsLogsController');
@@ -13,27 +15,42 @@
 // router.get('/check-telephone/:telephone', visitorsController.checkTelephoneExists);
 
 
-// module.exports = router;
 
 const express = require('express');
-const router = express.Router();
 const visitorsController = require('../controllers/visitorsLogsController');
+const authMiddleware = require('../middleware/auth')
+const router = express.Router();
 
-// Make sure this is the correct path to your controller
-// If the file is in a different location, adjust the path
 
-// GET endpoint to check if telephone exists
-// This MUST come before any routes with path parameters like :id
+router.get('/index', authMiddleware, async (req, res) => {
+    const { branch } = req.query;
+  
+    if (!branch) {
+      return res.status(400).json({ error: 'Branch parameter is required' });
+    }
+  
+    try {
+      const result = await pool.query(
+        'SELECT * FROM visitor_log WHERE branch = $1 OR branchName = $1', 
+        [branch]
+      );
+  
+      console.log(`Fetched ${result.rows.length} visitor logs for branch: ${branch}`);
+  
+      res.json(result.rows);
+    } catch (err) {
+      console.error(`Error fetching visitor logs for branch ${branch}:`, err);
+      res.status(500).json({ error: 'Failed to fetch visitor logs' });
+    }
+  });
+
+  
 router.get('/check-telephone/:telephone', visitorsController.checkTelephoneExists);
-
-// Route to get all visitor logs
-router.get('/', visitorsController.getAllVisitorLogs);
-
-// Other existing routes
-router.get('/by-phone', visitorsController.getVisitorLogsByPhoneNumber);
-router.get('/:id', visitorsController.getVisitorLogById);
-router.post('/', visitorsController.createVisitorLog);
-router.put('/:id', visitorsController.updateVisitorLog);
-router.delete('/:id', visitorsController.deleteVisitorLog);
+router.get('/', authMiddleware, visitorsController.getAllVisitorLogs);
+router.get('/by-phone', authMiddleware, visitorsController.getVisitorLogsByPhoneNumber);
+router.get('/:id', authMiddleware, visitorsController.getVisitorLogById);
+router.post('/', authMiddleware, visitorsController.createVisitorLog);
+router.put('/:id', authMiddleware, visitorsController.updateVisitorLog);
+router.delete('/:id', authMiddleware, visitorsController.deleteVisitorLog);
 
 module.exports = router;

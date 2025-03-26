@@ -1,4 +1,4 @@
-// const pool = require('../db');
+const pool = require('../db');
 
 // const getAllVisitorLogs = async (req, res) => {
 //   try {
@@ -99,7 +99,6 @@
 // };
 
 
-const pool = require('../db');
 
 const getAllVisitorLogs = async (req, res) => {
   try {
@@ -176,8 +175,9 @@ const getVisitorLogById = async (req, res) => {
 };
 
 
+
 const createVisitorLog = async (req, res) => {
-  const { date, timeIn, timeOut, department, company, picture, telephone, reason, purpose, name, branch,branchName // New field
+  const { date, timeIn, timeOut, department, company, picture, telephone, reason, purpose, name, branch,branchName 
   } = req.body;
   try {
     const result = await pool.query(
@@ -225,5 +225,5 @@ module.exports = {
   createVisitorLog,
   updateVisitorLog,
   deleteVisitorLog,
-  checkTelephoneExists, // Export the new function
+  checkTelephoneExists, 
 };
