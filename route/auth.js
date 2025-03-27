@@ -1,28 +1,11 @@
 
-//rout auth
+//route for auth
 const express = require('express');
 const router = express.Router();
-const { login, registerUser, verifyToken } = require('../controllers/authController');
-const authMiddleware = require('../middleware/auth'); 
-// Login route
-router.post('/login', login);
+const authController = require('../controllers/authController');
 
-// Register route
-router.post('/register', registerUser);
+router.post('/login', authController.login);
+router.post('/register', authController.registerUser);
+router.post('/verify', authController.verifyToken);
 
-// Token verification route
-router.post('/verify', verifyToken);
-
-// Branches route (as you already had)
-router.get('/branches', authMiddleware, async (req, res) => {
-  try {
-    const result = await pool.query('SELECT DISTINCT branchname FROM visitor_log');
-    
-    const branches = result.rows.map(row => row.branchname).filter(branch => branch);
-    
-    res.json({ branches });
-  } catch (err) {
-    console.error('Error fetching branches:', err);
-    res.status(500).json({ error: 'Failed to fetch branches' });
-  }
-});
+module.exports = router
