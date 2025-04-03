@@ -3,6 +3,8 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 const visitorsRouter = require('./route/visitors');
 const authRouter = require('./route/auth'); 
+const usersRouter = require('./route/users')
+// const cron = require('node-cron');
 
 const app = express();
 
@@ -27,6 +29,7 @@ app.get('/health', (req, res) => {
 // Mount the routers
 app.use('/visitors', visitorsRouter);
 app.use('/auth', authRouter); // Mount the auth router at /auth
+app.use('/users', usersRouter)
 
 // Catch-all 404 handler
 app.use((req, res) => {
@@ -42,6 +45,12 @@ app.use((err, req, res, next) => {
     message: err.message
   });
 });
+
+// cron.schedule('0 0 * * *', async() => {
+//   console.log('running schedule job to update admin branches');
+//   await updateAdminBranches();
+// });
+
 
 const PORT = 5001;
 app.listen(PORT, () => {

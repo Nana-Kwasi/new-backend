@@ -22,6 +22,9 @@ const router = express.Router();
 const visitorsController = require('../controllers/visitorsLogsController');
 router.get('/check-telephone/:telephone', visitorsController.checkTelephoneExists);
 
+router.get('/index', visitorsController.getAllBranches);
+router.get('/index/branch', visitorsController.getVisitorLogsByBranchCode);
+
 // Route to get all visitor logs
 router.get('/', visitorsController.getAllVisitorLogs);
 

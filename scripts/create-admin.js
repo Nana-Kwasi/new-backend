@@ -1,11 +1,11 @@
 
-require('dotenv').config(); // If you're using environment variables
+require('dotenv').config(); 
 const pool = require('../db');
 const bcrypt = require('bcrypt');
 
 async function createAdminUser() {
   try {
-    // Check if admin_users table exists
+    
     const tableCheck = await pool.query(`
       SELECT EXISTS (
         SELECT FROM information_schema.tables 
