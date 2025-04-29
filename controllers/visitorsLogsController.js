@@ -235,7 +235,6 @@ const getAllBranches = async (req, res) => {
       'SELECT DISTINCT branchName, branch FROM visitor_log WHERE branchName IS NOT NULL AND branch IS NOT NULL'
     );
     
-    // Map the results to get branch name and code pairs
     const branches = result.rows.map(row => ({
       branchName: row.branchname,
       branchCode: row.branch
