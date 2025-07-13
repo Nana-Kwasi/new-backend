@@ -166,36 +166,26 @@ const login = async (req, res) => {
       return res.status(400).json({ error: 'Email, password, and branch are required' });
     }
 
+    // Only check admin_users table for password-based authentication
     const adminResult = await pool.query(
       'SELECT * FROM admin_users WHERE email = $1',
       [email]
     );
 
-    let user = adminResult.rows[0];
-    let userTable = 'admin_users';
-
-    if (!user) {
-      const userResult = await pool.query(
-        'SELECT * FROM users_table WHERE email = $1',
-        [email]
-      );
-      user = userResult.rows[0];
-      userTable = 'users_table';
-    }
+    const user = adminResult.rows[0];
 
     if (!user) {
       console.log(`User not found: ${email}`);
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const branchesKey = userTable === 'admin_users' ? 'branches' : 'branch';
-    const userBranches = userTable === 'admin_users' ? user[branchesKey] : [user[branchesKey]];
-
-    if (!userBranches.includes(branch)) {
+    // Check if user has access to the requested branch
+    if (!user.branches.includes(branch)) {
       console.log(`User ${email} attempted to access unauthorized branch: ${branch}`);
       return res.status(403).json({ error: 'You do not have access to this branch' });
     }
 
+    // Verify password
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
@@ -207,8 +197,8 @@ const login = async (req, res) => {
       user_id: user.id,
       email: user.email,
       branch: branch,
-      role: user.role || 'user',
-      user_table: userTable
+      role: user.role || 'admin',
+      user_table: 'admin_users'
     };
 
     const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '8h' });
@@ -219,7 +209,7 @@ const login = async (req, res) => {
         id: user.id,
         email: user.email,
         branch: branch,
-        role: user.role || 'user',
+        role: user.role || 'admin',
       }
     });
 
@@ -289,7 +279,6 @@ const verifyToken = (req, res) => {
     res.status(401).json({ error: 'Token is not valid' });
   }
 };
-// 1. Create a new backend endpoint for admin verification only
 
 // In your authController.js
 const verifyAdminCredentials = async (req, res) => {
@@ -299,8 +288,6 @@ const verifyAdminCredentials = async (req, res) => {
     if (!email || !password) {
       return res.status(400).json({ success: false, error: 'Email and password are required' });
     }
-
-    // Verify admin credentials
     const adminResult = await pool.query(
       'SELECT * FROM admin_users WHERE email = $1',
       [email]
@@ -319,23 +306,18 @@ const verifyAdminCredentials = async (req, res) => {
       console.log(`Invalid password for admin: ${email}`);
       return res.status(401).json({ success: false, error: 'Invalid credentials' });
     }
-
-    // Get available branches for this admin
     const branches = user.branches || [];
-    
-    // Generate a temporary token for branch selection
-    const tempToken = jwt.sign({ 
+        const tempToken = jwt.sign({ 
       user_id: user.id,
       email: user.email,
       role: user.role || 'admin',
-      temp: true // Flag to indicate this is a temporary token
+      temp: true 
     }, JWT_SECRET, { expiresIn: '5m' });
 
-    // Return success with available branches and temporary token
     return res.json({
       success: true,
       token: tempToken,
-      branches: branches.map(branch => ({ branchName: branch, branchCode: branch })) // Format branches like your API
+      branches: branches.map(branch => ({ branchName: branch, branchCode: branch })) 
     });
 
   } catch (err) {

@@ -1,11 +1,9 @@
-
 require('dotenv').config(); 
 const pool = require('../db');
 const bcrypt = require('bcrypt');
 
 async function createAdminUser() {
   try {
-    
     const tableCheck = await pool.query(`
       SELECT EXISTS (
         SELECT FROM information_schema.tables 
@@ -33,11 +31,9 @@ async function createAdminUser() {
       console.log('Table admin_users already exists');
     }
 
-   
     const email = 'admin@fnb.com';
     const password = 'password12345'; 
     
-   
     const userCheck = await pool.query(
       'SELECT * FROM admin_users WHERE email = $1',
       [email]
@@ -47,24 +43,26 @@ async function createAdminUser() {
       console.log(`Admin user ${email} already exists`);
       return;
     }
-    
-  
+
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
-    
-    
-    const branchesResult = await pool.query(`
-      SELECT DISTINCT branchname FROM visitor_log WHERE branchname IS NOT NULL AND branchname != '';
-    `);
-    
-    const branches = branchesResult.rows.map(row => row.branchname);
-    
-    
-    if (branches.length === 0) {
-      branches.push('No Branch');
-    }
-    
-    
+
+    // Hardcoded branches
+    const branches = [
+      'ACCRA BRANCH',
+      'MAKOLA BRANCH',
+      'TEMA BRANCH (COMM',
+      'AIRPORT BRANCH',
+      'MARKET CIRCLE BRANCH TAKORADI',
+      'ADUM BRANCH KUMASI',
+      'WEST HILLS MALL',
+      'JUNCTION SHOPPING CENTRE BRANCH',
+      'TEMA BRANCH (COMM 11)',
+      'ACHIMOTA MALL BRANCH',
+      'ACCRA MALL BRANCH',
+      'KEJETIA BRANCH'
+    ];
+
     await pool.query(
       'INSERT INTO admin_users (email, password, branches, role) VALUES ($1, $2, $3, $4)',
       [email, hashedPassword, branches, 'admin']

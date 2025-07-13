@@ -20,16 +20,13 @@
 const express = require('express');
 const router = express.Router();
 const visitorsController = require('../controllers/visitorsLogsController');
-router.get('/check-telephone/:telephone', visitorsController.checkTelephoneExists);
 
+// Existing routes - order matters! Put specific routes before parameterized routes
+router.get('/check-telephone/:telephone', visitorsController.checkTelephoneExists);
 router.get('/index', visitorsController.getAllBranches);
 router.get('/index/branch', visitorsController.getVisitorLogsByBranchCode);
-
-// Route to get all visitor logs
-router.get('/', visitorsController.getAllVisitorLogs);
-
-// Other existing routes
 router.get('/by-phone', visitorsController.getVisitorLogsByPhoneNumber);
+router.get('/', visitorsController.getAllVisitorLogs);
 router.get('/:id', visitorsController.getVisitorLogById);
 router.post('/', visitorsController.createVisitorLog);
 router.put('/:id', visitorsController.updateVisitorLog);

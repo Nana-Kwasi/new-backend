@@ -335,7 +335,6 @@
 // };
 
 
-
 const pool = require('../db');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
@@ -410,7 +409,6 @@ const authenticateUser = async (req, res) => {
     
     console.log('[AUTH] Auth response status:', authResponse.status);
     
-    // First, let's check for invalid credentials scenarios
     if (authResponse.data && 
         (authResponse.data.status_code === '401' || 
          authResponse.data.status_code === 401 ||
@@ -423,7 +421,6 @@ const authenticateUser = async (req, res) => {
       });
     }
     
-    // Check for any other error conditions
     if (!authResponse.data || 
         (authResponse.data.status_code !== '000' && 
          authResponse.data.status_code !== '0' && 
@@ -435,7 +432,6 @@ const authenticateUser = async (req, res) => {
       });
     }
     
-    // Check if we have a valid token in the response
     if (!authResponse.data.token) {
       console.error('[AUTH] Authentication response missing token');
       return res.status(500).json({ 
@@ -447,7 +443,6 @@ const authenticateUser = async (req, res) => {
     console.log('[AUTH] Authentication successful for user:', fnumber);
     console.log('[AUTH] Returning token for 2FA verification');
     
-    // Log all data when authentication is successful
     console.log('[AUTH] Full auth response data:', JSON.stringify(authResponse.data, null, 2));
     
     return res.status(200).json({
@@ -460,11 +455,9 @@ const authenticateUser = async (req, res) => {
   } catch (err) {
     console.error('[AUTH] Authentication error:', err.message);
     
-    // If there's a specific error related to credentials in the response
     if (err.response && err.response.data) {
       const errorData = err.response.data;
       
-      // Check for common error patterns that indicate invalid credentials
       if (errorData.status_code === 401 || 
           (errorData.status_message && 
            errorData.status_message.toLowerCase().includes('invalid')) ||
@@ -502,13 +495,10 @@ const checkUserBranches = async (req, res) => {
   try {
     console.log(`[BRANCH] Checking branches for user: ${fnumber}`);
     
-    // Convert to lowercase to match database format
     const lowerCaseFnumber = fnumber.toLowerCase();
     
     console.log(`[BRANCH] Querying database with value: ${lowerCaseFnumber}`);
-    
-    // Use the email column since that's where the F-number is stored
-    const result = await pool.query(
+        const result = await pool.query(
       'SELECT id, email, branch, branch_code FROM users_table WHERE email = $1',
       [lowerCaseFnumber]
     );
@@ -523,7 +513,6 @@ const checkUserBranches = async (req, res) => {
       });
     }
     
-    // Format the branches for the response
     const branches = result.rows.map(row => ({
       branchName: row.branch,
       branchCode: row.branch_code
@@ -532,7 +521,6 @@ const checkUserBranches = async (req, res) => {
     console.log(`[BRANCH] User ${fnumber} has access to ${branches.length} branches:`,
       JSON.stringify(branches, null, 2));
     
-    // Generate a session token if needed
     const sessionToken = Math.random().toString(36).substring(2) + Date.now().toString(36);
     
     return res.status(200).json({
@@ -540,7 +528,7 @@ const checkUserBranches = async (req, res) => {
       userExists: true,
       fnumber,
       branches,
-      sessionToken // Include session token in response
+      sessionToken 
     });
     
   } catch (err) {
@@ -572,7 +560,7 @@ const track2FAStatus = async (req, res) => {
     console.log('[TRACK] Sending status check to LDAP service');
     const verifyResponse = await axios.post(LDAP_VERIFY_2FA_URL, {
       token,
-      code: "" // Empty code to just check status
+      code: "" 
     }, { 
       headers: {
         'Authorization': authToken,
@@ -583,27 +571,21 @@ const track2FAStatus = async (req, res) => {
     
     console.log('[TRACK] Status response code:', verifyResponse.status);
     
-    // Return just the status information, no database checks
     const statusCode = verifyResponse.data.status_code;
     const statusMessage = verifyResponse.data.status_message;
     const dataStatus = verifyResponse.data.data?.status;
     
-    // Log the specific status information
     console.log(`[TRACK] Status code: ${statusCode}, Message: ${statusMessage}, Data status: ${dataStatus}`);
     
-    // Determine verification status
     let verificationStatus = "pending";
     
-    // Check if verification is successful
     if (statusCode === "000" || statusCode === "0" || statusCode === 0) {
       verificationStatus = "success";
     } 
-    // Check if verification failed
     else if (statusCode !== "002" && statusMessage?.toLowerCase() !== "pending authentication") {
       verificationStatus = "failed";
     }
     
-    // Get the fnumber from the response if available
     const responseFnumber = verifyResponse.data.data?.fnumber || fnumber;
     
     return res.status(200).json({
@@ -654,7 +636,7 @@ const verify2FA = async (req, res) => {
     console.log('[2FA] Sending verification request to LDAP service');
     const verifyResponse = await axios.post(LDAP_VERIFY_2FA_URL, {
       token,
-      code: code || "" // Send empty string if no code provided
+      code: code || "" 
     }, { 
       headers: {
         'Authorization': authToken,
@@ -694,7 +676,6 @@ const verify2FA = async (req, res) => {
     
     console.log(`[2FA] User identified as: ${fnumber}`);
     
-    // Generate a session token
     const sessionToken = jwt.sign(
       { 
         fnumber: fnumber
@@ -706,7 +687,7 @@ const verify2FA = async (req, res) => {
     console.log(`[2FA] Session token generated for user: ${fnumber}`);
     console.log('[2FA] 2FA verification process complete, returning success response');
     
-    // Log all data when 2FA verification is successful
+  
     console.log('[2FA] Full verify response data:', JSON.stringify(verifyResponse.data, null, 2));
     
     return res.status(200).json({
@@ -753,7 +734,6 @@ const finalizeLogin = async (req, res) => {
       return res.status(401).json({ error: 'Invalid session token' });
     }
     
-    // Ensure the user exists and has access to the selected branch
     const result = await pool.query(
       'SELECT * FROM users_table WHERE email = $1 AND branch = $2',
       [fnumber, branch]
@@ -765,7 +745,6 @@ const finalizeLogin = async (req, res) => {
     
     const user = result.rows[0];
     
-    // Create a new JWT token for the authenticated session
     const token = jwt.sign(
       { 
         id: user.id, 
@@ -797,7 +776,7 @@ const finalizeLogin = async (req, res) => {
   }
 };
 
-// Get user's branches
+
 
 
 
@@ -823,7 +802,6 @@ const verifyFnumber = async (req, res) => {
     console.log('Token response status:', tokenResponse.status);
     console.log('Token response data:', JSON.stringify(tokenResponse.data, null, 2));
 
-    // Check if token exists in the response
     if (!tokenResponse.data || tokenResponse.data.statusCode !== 0 || !tokenResponse.data.data || !tokenResponse.data.data.token) {
       console.error('Invalid token response:', tokenResponse.data);
       return res.status(400).json({ 
@@ -889,7 +867,6 @@ const verifyFnumber = async (req, res) => {
     } catch (err) {
       console.error('Search API call failed:', err.message);
       
-      // If there's a response in the error, log it
       if (err.response) {
         console.error('Error response status:', err.response.status);
         console.error('Error response data:', JSON.stringify(err.response.data, null, 2));
@@ -949,12 +926,12 @@ const createUser = async (req, res) => {
 
 const updateUser = async (req, res) => {
   const { id } = req.params;
-  const { email, branch, branchCode, role, is_active } = req.body;
+  const { email, branch, branchCode, role } = req.body;
 
   try {
     const result = await pool.query(
-      'UPDATE users_table SET email = $1, branch = $2, branch_code = $3, role = $4, is_active = COALESCE($5, is_active) WHERE id = $6 RETURNING *',
-      [email, branch, branchCode, role, is_active, id]
+      'UPDATE users_table SET email = $1, branch = $2, branch_code = $3, role = $4 WHERE id = $5 RETURNING *',
+      [email, branch, branchCode, role, id]
     );
 
     if (result.rows.length === 0) {
@@ -967,8 +944,9 @@ const updateUser = async (req, res) => {
         id: result.rows[0].id,
         email: result.rows[0].email,
         branch: result.rows[0].branch,
+        branch_code: result.rows[0].branch_code,
         role: result.rows[0].role,
-        is_active: result.rows[0].is_active
+        created_at: result.rows[0].created_at
       }
     });
   } catch (err) {
@@ -979,7 +957,7 @@ const updateUser = async (req, res) => {
 
 const getAllUsers = async (req, res) => {
   try {
-    const result = await pool.query('SELECT id, email, branch, role, created_at, is_active FROM users_table');
+    const result = await pool.query('SELECT id, email, branch, branch_code, role, created_at FROM users_table');
     res.json(result.rows);
   } catch (err) {
     console.error('Error fetching users:', err);
