@@ -1,7 +1,6 @@
 
 // const pool = require('../db');
 // const jwt = require('jsonwebtoken');
-// const bcrypt = require('bcrypt');
 
 // const JWT_SECRET = 'your-secret-key-should-be-in-env-file';
 
@@ -46,7 +45,7 @@
 //       return res.status(403).json({ error: 'You do not have access to this branch' });
 //     }
 
-//     const isMatch = await bcrypt.compare(password, user.password);
+//     const isMatch = (password === user.password);
 
 //     if (!isMatch) {
 //       console.log(`Invalid password for user: ${email}`);
@@ -99,8 +98,7 @@
 //     }
 
     
-//     const salt = await bcrypt.genSalt(10);
-//     const hashedPassword = await bcrypt.hash(password, salt);
+//     const hashedPassword = password;
 
     
 //     const result = await pool.query(
@@ -151,7 +149,6 @@
 
 const pool = require('../db');
 const jwt = require('jsonwebtoken');
-const bcrypt = require('bcrypt');
 
 const JWT_SECRET = 'your-secret-key-should-be-in-env-file';
 
@@ -185,10 +182,8 @@ const login = async (req, res) => {
       return res.status(403).json({ error: 'You do not have access to this branch' });
     }
 
-    // Verify password
-    const isMatch = await bcrypt.compare(password, user.password);
-
-    if (!isMatch) {
+    // Verify password (plain text comparison)
+    if (password !== user.password) {
       console.log(`Invalid password for user: ${email}`);
       return res.status(401).json({ error: 'Invalid credentials' });
     }
@@ -239,8 +234,8 @@ const registerUser = async (req, res) => {
     }
 
     
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
+    // Store password as plain text (not recommended for production)
+    const hashedPassword = password;
 
     
     const result = await pool.query(
@@ -285,9 +280,12 @@ const verifyAdminCredentials = async (req, res) => {
   const { email, password } = req.body;
 
   try {
+    console.log('verifyAdminCredentials called with:', { email, password: password ? '***' : 'undefined' });
+    
     if (!email || !password) {
       return res.status(400).json({ success: false, error: 'Email and password are required' });
     }
+    
     const adminResult = await pool.query(
       'SELECT * FROM admin_users WHERE email = $1',
       [email]
@@ -300,9 +298,24 @@ const verifyAdminCredentials = async (req, res) => {
       return res.status(401).json({ success: false, error: 'Invalid credentials' });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    console.log('User found:', { 
+      email: user.email, 
+      storedPassword: user.password ? '***' : 'undefined',
+      passwordLength: user.password ? user.password.length : 0,
+      inputPasswordLength: password ? password.length : 0
+    });
 
-    if (!isMatch) {
+    // Debug: Check exact string comparison
+    const passwordMatch = password === user.password;
+    console.log('Password match:', passwordMatch);
+    console.log('Password comparison details:', {
+      inputPassword: `"${password}"`,
+      storedPassword: `"${user.password}"`,
+      inputType: typeof password,
+      storedType: typeof user.password
+    });
+
+    if (!passwordMatch) {
       console.log(`Invalid password for admin: ${email}`);
       return res.status(401).json({ success: false, error: 'Invalid credentials' });
     }

@@ -49,9 +49,8 @@ const seedInitialData = async () => {
     });
 
     if (!existingAdmin) {
-      const bcrypt = require('bcrypt');
-      const salt = await bcrypt.genSalt(10);
-      const hashedPassword = await bcrypt.hash('password12345', salt);
+      // Using plain text password for now (not recommended for production)
+      const hashedPassword= 'password12345';
 
       const branches = [
         'ACCRA BRANCH',
@@ -70,7 +69,7 @@ const seedInitialData = async () => {
 
       await AdminUser.create({
         email: 'admin@fnb.com',
-        password: hashedPassword,
+        password: 'hashedPassword',
         branches: branches,
         role: 'admin'
       });

@@ -1,5 +1,4 @@
 // const pool = require('../db');
-// const bcrypt = require('bcrypt');
 // const jwt = require('jsonwebtoken');
 
 // const JWT_SECRET = 'your-secret-key-should-be-in-env-file';
@@ -18,8 +17,7 @@
 //       return res.status(400).json({ error: 'User already exists' });
 //     }
 
-//     const salt = await bcrypt.genSalt(10);
-//     const hashedPassword = await bcrypt.hash(password, salt);
+//     const hashedPassword = password;
 
 //     const result = await pool.query(
 //       'INSERT INTO users_table (email, password, branch, role, created_at) VALUES ($1, $2, $3, $4, NOW()) RETURNING id, email, branch, role, created_at',
@@ -115,7 +113,6 @@
 
 
 // const pool = require('../db');
-// const bcrypt = require('bcrypt');
 // const jwt = require('jsonwebtoken');
 // const axios = require('axios'); 
 
@@ -336,7 +333,6 @@
 
 
 const pool = require('../db');
-const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const axios = require('axios');
 

@@ -59,7 +59,7 @@ This backend now uses Sequelize ORM for database management with automatic table
 
 ### Admin User
 - **Email**: admin@fnb.com
-- **Password**: fnb12345 (hashed with bcrypt)
+- **Password**: password12345 (stored as plain text)
 - **Role**: admin
 - **Branches**: All 12 FNB branches
 
@@ -175,7 +175,7 @@ The controllers have been updated to use Sequelize models instead of raw SQL que
 
 ## Security Features
 
-- Passwords are hashed using bcrypt
+- Passwords are stored as plain text (not recommended for production)
 - JWT token authentication
 - Branch-based access control
 - Input validation and sanitization

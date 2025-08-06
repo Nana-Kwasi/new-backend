@@ -8,33 +8,37 @@ const usersRouter = require('./route/users')
 const branchesRouter = require('./route/branches')
 const { initializeDatabase } = require('./models');
 // const cron = require('node-cron');
-
+const ejs=require('ejs');
 const app = express();
 
 app.use(cors());
-
+app.set('views', 'views');
+app.engine('html', ejs.renderFile);
+app.set('view engine', 'ejs');
 app.use(bodyParser.json({ limit: '10mb' })); 
 app.use(bodyParser.urlencoded({ limit: '10mb', extended: true }));
-
+app.use(express.static("assets"))
 app.use((req, res, next) => {
   console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
   next();
 });
 
-app.get('/health', (req, res) => {
+app.get('/visitorslog/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-app.use('/visitors', visitorsRouter);
-app.use('/auth', authRouter); 
-app.use('/users', usersRouter)
-app.use('/fnb_branches', branchesRouter );
+app.use('/visitorslog/visitors', visitorsRouter);
+app.use('/visitorslog/auth', authRouter); 
+app.use('/visitorslog/users', usersRouter)
+app.use('/visitorslog/fnb_branches', branchesRouter );
 
-
-app.use((req, res) => {
-  console.log(`Route not found: ${req.method} ${req.url}`);
-  res.status(404).json({ error: 'Route not found' });
+app.get('/visitorslog/logadmin', function (req, res) {
+  res.render("logadmin-index.html");
 });
+// app.use((req, res) => {
+//   console.log(`Route not found: ${req.method} ${req.url}`);
+//   res.status(404).json({ error: 'Route not found' });
+// });
 
 app.use((err, req, res, next) => {
   console.error('Server error:', err);
@@ -48,16 +52,14 @@ app.use((err, req, res, next) => {
 
 const PORT = 5001;
 
-// Initialize database and start server
 const startServer = async () => {
   try {
-    // Initialize database and create tables
     await initializeDatabase();
     
     app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
-      console.log(`Health check available at: http://localhost:${PORT}/health`);
-      console.log(`Auth endpoints available at: http://localhost:${PORT}/auth/login`);
+      console.log(`Health check available at: http://localhost:${PORT}/visitorslog//health`);
+      console.log(`Auth endpoints available at: http://localhost:${PORT}/visitorslog/auth/login`);
     });
   } catch (error) {
     console.error('Failed to start server:', error);

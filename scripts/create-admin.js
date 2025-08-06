@@ -1,6 +1,5 @@
 require('dotenv').config(); 
 const pool = require('../db');
-const bcrypt = require('bcrypt');
 
 async function createAdminUser() {
   try {
@@ -44,8 +43,8 @@ async function createAdminUser() {
       return;
     }
 
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
+    // Store password as plain text (not recommended for production)
+    const hashedPassword = password;
 
     // Hardcoded branches
     const branches = [
