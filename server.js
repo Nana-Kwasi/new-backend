@@ -12,12 +12,25 @@ const ejs=require('ejs');
 const app = express();
 
 app.use(cors());
+
 app.set('views', 'views');
 app.engine('html', ejs.renderFile);
 app.set('view engine', 'ejs');
+
+// Log all requests to /visitorslog/logadmin
+app.use('/visitorslog/logadmin', (req, res, next) => {
+  console.log('STATIC LOGADMIN:', req.method, req.url);
+  next();
+});
+
+// Serve static files for logadmin
+app.use('/visitorslog/logadmin', express.static('assets/visitorslog/logadmin'));
+
+// Serve static files for logbook (if needed)
+app.use('/visitorslog/logbook', express.static('assets/visitorslog/logbook'));
+
 app.use(bodyParser.json({ limit: '10mb' })); 
 app.use(bodyParser.urlencoded({ limit: '10mb', extended: true }));
-app.use(express.static("assets"))
 app.use((req, res, next) => {
   console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
   next();
